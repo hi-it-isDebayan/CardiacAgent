@@ -19,6 +19,10 @@ backend/agents/ecg-agent/__pycache__/
 .vscode/
 .idea/
 
+# Runtime artifacts
+uploads/
+backend/report-generator/output/
+
 # OS
 .DS_Store
 Thumbs.db

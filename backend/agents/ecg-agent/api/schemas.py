@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, Dict, Any
 
 
 class PredictRequest(BaseModel):
@@ -9,27 +9,10 @@ class PredictRequest(BaseModel):
     patient_note: Optional[str] = ""
 
 
-class ClinicalPrediction(BaseModel):
-    status: str
-    confidence_score: float
-    primary_finding: Optional[str] = None
-    error: Optional[str] = None
-
-
-class SignalMetrics(BaseModel):
-    signal_quality_index: float
-    noise_baseline_removed: bool
-
-
-class Metadata(BaseModel):
+class PredictResponse(BaseModel):
     agent_id: str
     modality: str
-    artifact_reference: str
-
-
-class PredictResponse(BaseModel):
-    log_id: str
-    metadata: Metadata
-    clinical_prediction: ClinicalPrediction
-    signal_metrics: SignalMetrics
-    timestamp: str
+    features: Dict[str, Any]
+    confidence_scores: Dict[str, float]
+    quality_index: float
+    pipeline_metadata: Dict[str, Any]

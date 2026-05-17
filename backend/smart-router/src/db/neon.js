@@ -51,19 +51,27 @@ export async function insertPendingAnalysis({ log_id, dat_url, hea_url, patient_
   return log_id
 }
 
-export async function updateAnalysisResult(log_id, result) {
+export async function updateAnalysisResult(log_id, pipelineResponse) {
   const db = getDb()
   if (!db) return
 
-  const { clinical_prediction, signal_metrics } = result
+  const report = pipelineResponse.report || {}
+  const audit = pipelineResponse.audit || {}
+  const fused = pipelineResponse.report?.fused_output || {}
+  const primaryAgent = pipelineResponse.agent_results?.[0] || {}
+
+  const status = pipelineResponse.status || 'completed'
+  const confidence = fused.confidence_scores?.overall ?? primaryAgent.confidence_scores?.overall ?? null
+  const primaryFinding = audit.validated_narrative?.findings?.[0] || primaryAgent.clinical_notes?.[0] || null
+  const signalQuality = fused.quality_index ?? primaryAgent.quality_index ?? null
 
   await db`
     UPDATE ecg_analyses SET
-      status = ${clinical_prediction?.status || 'completed'},
-      confidence = ${clinical_prediction?.confidence_score ?? null},
-      primary_finding = ${clinical_prediction?.primary_finding || null},
-      signal_quality = ${signal_metrics?.signal_quality_index ?? null},
-      raw_json = ${JSON.stringify(result)}::jsonb
+      status = ${status},
+      confidence = ${confidence},
+      primary_finding = ${primaryFinding},
+      signal_quality = ${signalQuality},
+      raw_json = ${JSON.stringify(pipelineResponse)}::jsonb
     WHERE log_id = ${log_id}
   `
 }

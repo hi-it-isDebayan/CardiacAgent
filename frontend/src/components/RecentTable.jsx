@@ -20,6 +20,15 @@ export default function RecentTable({ analyses }) {
     return `${Math.floor(hrs / 24)}d ago`
   }
 
+  const statusStyle = (status) => {
+    const s = (status || '').toLowerCase()
+    if (s === 'completed') return 'bg-green-100 text-green-700'
+    if (s === 'doctor_review') return 'bg-yellow-100 text-yellow-700'
+    if (s === 'unavailable') return 'bg-red-100 text-red-700'
+    if (s === 'running') return 'bg-blue-100 text-blue-700'
+    return 'bg-slate-100 text-slate-500'
+  }
+
   return (
     <section className="max-w-xl mx-auto mt-10">
       <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">
@@ -39,20 +48,10 @@ export default function RecentTable({ analyses }) {
             {analyses.map((a) => (
               <tr key={a.log_id} className="hover:bg-slate-50 transition">
                 <td className="py-3 px-4 font-mono text-xs text-slate-600">
-                  {a.log_id?.length > 12
-                    ? a.log_id.slice(0, 8) + '…'
-                    : a.log_id}
+                  {a.log_id?.length > 12 ? a.log_id.slice(0, 8) + '…' : a.log_id}
                 </td>
                 <td className="py-3 px-4">
-                  <span
-                    className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${
-                      a.status === 'Abnormal'
-                        ? 'bg-red-100 text-red-700'
-                        : a.status === 'Normal'
-                          ? 'bg-green-100 text-green-700'
-                          : 'bg-slate-100 text-slate-500'
-                    }`}
-                  >
+                  <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${statusStyle(a.status)}`}>
                     {a.status || 'Pending'}
                   </span>
                 </td>

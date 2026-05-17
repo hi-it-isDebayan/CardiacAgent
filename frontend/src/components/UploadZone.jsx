@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react'
 import { validateECGFiles } from '../utils/validation'
-import { uploadECGFiles } from '../lib/blob'
 import { analyzeECG } from '../services/api'
 
 export default function UploadZone({ onAnalysisStart, onAnalysisComplete, onError }) {
@@ -40,17 +39,12 @@ export default function UploadZone({ onAnalysisStart, onAnalysisComplete, onErro
     onAnalysisStart()
 
     try {
-      const { dat_url, hea_url, base_name } = await uploadECGFiles(
-        validPair.datFile,
-        validPair.heaFile
-      )
+      const formData = new FormData()
+      formData.append('dat_file', validPair.datFile)
+      formData.append('hea_file', validPair.heaFile)
+      if (patientNote) formData.append('patient_note', patientNote)
 
-      const result = await analyzeECG({
-        dat_url,
-        hea_url,
-        patient_note: patientNote || `Record: ${base_name}`,
-      })
-
+      const result = await analyzeECG(formData)
       onAnalysisComplete(result)
     } catch (err) {
       onError(err.message || 'Analysis failed. Please try again.')
@@ -118,7 +112,7 @@ export default function UploadZone({ onAnalysisStart, onAnalysisComplete, onErro
                 : 'bg-slate-800 hover:bg-slate-700'
             }`}
           >
-            {isUploading ? 'Uploading & Analyzing...' : 'Analyze ECG'}
+            {isUploading ? 'Analyzing...' : 'Analyze ECG'}
           </button>
         </div>
       )}
